@@ -217,18 +217,28 @@ export function mergeMeshyTask(existing: NormalizedModel, incoming: NormalizedMo
 }
 
 /**
- * Default-selection preference: the latest *successful textured* variant,
- * then successful remeshed, then successful generated; fall back to whatever
- * carries a downloadable model asset.
+ * Default-selection preference: the latest *successful* variant, avoiding
+ * low-poly remesh/draft variants when a significantly higher-poly variant is
+ * available, then preferring textured → generated → remeshed → unknown.
  */
 export function preferMeshyVariant(model: NormalizedModel): ModelVariant | undefined {
   const rank = (v: ModelVariant) =>
     v.status === 'succeeded' ? 0 : v.status === 'processing' || v.status === 'pending' ? 1 : 2;
-  const kindRank: Record<VariantKind, number> = { textured: 0, remeshed: 1, generated: 2, unknown: 3 };
+  const kindRank: Record<VariantKind, number> = { textured: 0, generated: 1, remeshed: 2, unknown: 3 };
   const hasModel = (v: ModelVariant) => v.assets.some((a) => a.kind === 'model');
   const candidates = model.variants.filter((v) => hasModel(v) || v.status === 'succeeded');
   if (candidates.length === 0) return model.variants[0];
-  return [...candidates].sort((a, b) => rank(a) - rank(b) || kindRank[a.kind] - kindRank[b.kind])[0];
+  return [...candidates].sort((a, b) => {
+    const statusDiff = rank(a) - rank(b);
+    if (statusDiff !== 0) return statusDiff;
+    const modelDiff = (hasModel(a) ? 0 : 1) - (hasModel(b) ? 0 : 1);
+    if (modelDiff !== 0) return modelDiff;
+    if (a.triangles !== undefined && b.triangles !== undefined) {
+      if (a.triangles < b.triangles * 0.5) return 1;
+      if (b.triangles < a.triangles * 0.5) return -1;
+    }
+    return kindRank[a.kind] - kindRank[b.kind];
+  })[0];
 }
 
 export { UUID_RE };

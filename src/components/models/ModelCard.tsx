@@ -71,7 +71,11 @@ export function ModelCard({
               <SelectTrigger id="model-variant" className="w-full"><SelectValue placeholder="Select a variant" /></SelectTrigger>
               <SelectContent>
                 {model.variants.map((v) => (
-                  <SelectItem key={v.id} value={v.id}>{v.label}{v.status !== 'succeeded' ? ` · ${v.status}` : ''}</SelectItem>
+                  <SelectItem key={v.id} value={v.id}>
+                    {v.label}
+                    {v.triangles !== undefined ? ` · ${formatCount(v.triangles)} tris` : ''}
+                    {v.status !== 'succeeded' ? ` · ${v.status}` : ''}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>

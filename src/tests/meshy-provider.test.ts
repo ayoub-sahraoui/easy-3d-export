@@ -94,6 +94,32 @@ describe('rootId grouping', () => {
     expect(preferred?.kind).toBe('textured');
   });
 
+  it('prefers a high-poly generated variant over a low-poly remeshed variant', () => {
+    const generated = meshyPlugin.normalize({
+      ...generateTaskFixture,
+      result: { ...generateTaskFixture.result, triangleCount: 30000, vertexCount: 15000 },
+    })!;
+    const lowPolyRemesh = meshyPlugin.normalize({
+      ...generateTaskFixture,
+      result: {
+        ...generateTaskFixture.result,
+        id: '01a19917-9999-7000-0000-000000000001',
+        phase: 'remesh',
+        mode: 'remesh',
+        triangleCount: 500,
+        vertexCount: 260,
+        result: {
+          generate: null,
+          remesh: { modelUrl: 'https://cdn.meshy.example/models/01a19917-remesh.model.meshy?sign=1793664000-abc' },
+        },
+      },
+    })!;
+    const merged = meshyPlugin.mergeTask(generated, lowPolyRemesh);
+    const preferred = meshyPlugin.preferVariant(merged);
+    expect(preferred?.kind).toBe('generated');
+    expect(preferred?.triangles).toBe(30000);
+  });
+
   it('still selects a generated variant when texturing failed', () => {
     const generated = meshyPlugin.normalize(generateTaskFixture)!;
     const failedTexture = meshyPlugin.normalize({
