@@ -7,11 +7,12 @@ import type { ExportFormat } from '@/core/models/types';
 import { selectCurrentModel, usePanelStore } from '@/stores/panel-store';
 import { pluginRegistry } from '@/plugins/registry';
 
-const FORMAT_LABELS: Record<ExportFormat, string> = { original: 'Original', glb: 'GLB', obj: 'OBJ' };
+const FORMAT_LABELS: Record<ExportFormat, string> = { original: 'Original', glb: 'GLB', obj: 'OBJ', fbx: 'FBX' };
 const FORMAT_HINTS: Record<ExportFormat, string> = {
   original: 'Save the source file without converting it.',
   glb: 'A single 3D file, ready for Blender and other 3D apps.',
   obj: 'A ZIP with geometry, materials, and available textures.',
+  fbx: 'Binary FBX 7.4 with embedded textures for Blender, Unity, and Unreal.',
 };
 
 export function ConversionControls({ onDownloadAll, busy }: {
@@ -22,7 +23,7 @@ export function ConversionControls({ onDownloadAll, busy }: {
   const { format, setFormat, includeTextures, setIncludeTextures, providerId, localImport, selectedVariantId } = state;
   const model = selectCurrentModel(state);
   const provider = pluginRegistry.get(model?.provider ?? providerId);
-  const available: ExportFormat[] = localImport ? ['original', 'glb', 'obj'] :
+  const available: ExportFormat[] = localImport ? ['original', 'glb', 'obj', 'fbx'] :
     provider?.capabilities.supportedExports.filter((value) => value !== 'original' || provider.capabilities.originalDownload) ?? ['glb'];
   const variant = model?.variants.find((v) => v.id === selectedVariantId) ?? (model && provider?.preferVariant(model)) ?? model?.variants[0];
   const hasTextures = (variant?.textures.length ?? 0) > 0 || (localImport?.textures.length ?? 0) > 0;

@@ -12,7 +12,14 @@ const rodinTaskSchema = z.object({
   pending_jobs: z.array(z.unknown()).optional(),
   image_url: z.string().optional(),
   card_poster_info: z.object({ preview_image: z.string().optional() }).optional(),
-  model_preview_info: z.object({ preview_sdf: z.string().optional() }).optional(),
+  model_preview_info: z.object({
+    model: z.string().optional(),
+    preview_sdf: z.string().optional(),
+    texture_diffuse: z.string().optional(),
+    texture_pbr: z.string().optional(),
+    texture_normal: z.string().optional(),
+    texture_shaded: z.string().optional(),
+  }).optional(),
 });
 
 export function parseRodinTask(payload: unknown) {

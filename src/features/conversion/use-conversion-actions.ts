@@ -209,9 +209,9 @@ export function useConversionActions() {
         }
       }
 
-      // 2) Run both conversions in collect mode.
+      // 2) Run conversions in collect mode.
       const conversions: ExportResult[] = [];
-      for (const format of ['glb', 'obj'] as const) {
+      for (const format of ['glb', 'obj', 'fbx'] as const) {
         await runConversion(
           {
             model,

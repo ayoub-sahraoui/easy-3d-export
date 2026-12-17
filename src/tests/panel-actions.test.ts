@@ -41,7 +41,7 @@ async function mount() { await act(async () => { root.render(createElement(Harne
 
 it('offers every supported export for a manual model on an unsupported tab', async () => {
   await mount();
-  expect([...container.querySelectorAll('[role=tab]')].map(tab => tab.textContent)).toEqual(['Original', 'GLB', 'OBJ']);
+  expect([...container.querySelectorAll('[role=tab]')].map(tab => tab.textContent)).toEqual(['Original', 'GLB', 'OBJ', 'FBX']);
   await act(async () => { usePanelStore.getState().setFormat('obj'); });
   expect(container.querySelector('[role=tab][data-state=active]')?.textContent).toBe('OBJ');
 });

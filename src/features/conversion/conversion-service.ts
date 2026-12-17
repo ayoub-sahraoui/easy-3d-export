@@ -111,7 +111,9 @@ export async function runConversion(
     /* 2) Optional textures ------------------------------------------ */
     let textures: TextureInput[] = (target.localTextures ?? []).map((texture) => ({ ...texture, bytes: texture.bytes.slice(0) }));
     if (target.includeTextures && target.format !== 'original') {
-      const texAssets = (target.variant?.textures ?? []).filter((t) => !!t.url);
+      const allTex = (target.variant?.textures ?? []).filter((t) => !!t.url);
+      const baseColorTex = allTex.filter((t) => t.role === 'baseColor');
+      const texAssets = baseColorTex.length > 0 ? baseColorTex : allTex;
       for (const [i, tex] of texAssets.entries()) {
         try {
           const bytes = await trackedFetch(tex.url!, `${jobId}:tex${i}`, (received, total) => {

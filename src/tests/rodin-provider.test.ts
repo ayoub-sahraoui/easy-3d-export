@@ -66,4 +66,47 @@ describe('Rodin task cards', () => {
     expect(parseSignedUrlExpiry(rodinTaskFixture.model_preview_info.preview_sdf)).toBe(Date.parse('2026-11-09T02:40:06Z'));
     expect(parseSignedUrlExpiry('https://file.hyper3d.com/model.drc?X-Tos-Date=bad&X-Tos-Expires=604800')).toBeUndefined();
   });
+
+  it('detects the textured GLB model, preview DRC, and all 4 texture maps on TextureRefine tasks', () => {
+    const id = '3d4ecb70-187e-4413-a7bc-f1d361a4c384';
+    const base = `https://file.hyper3d.com/assets/rodin/${id}`;
+    const q = '?X-Tos-Date=20261217T175641Z&X-Tos-Expires=604800&X-Tos-Signature=test';
+    const payload = {
+      ...rodinTaskFixture,
+      task_uuid: id,
+      step: 'TextureRefine',
+      model_preview_info: {
+        model: `${base}/texture_refine/model.glb${q}`,
+        preview_sdf: `${base}/model_refine/model.drc${q}`,
+        texture_diffuse: `${base}/texture_refine/texture_diffuse.jpg${q}`,
+        texture_pbr: `${base}/texture_refine/texture_pbr.jpg${q}`,
+        texture_normal: `${base}/texture_refine/texture_normal.jpg${q}`,
+        texture_shaded: `${base}/texture_refine/shaded.jpg${q}`,
+      },
+    };
+    const model = rodinPlugin.normalize(payload)!;
+    expect(model.status).toBe('succeeded');
+    expect(model.variants).toHaveLength(2);
+
+    const preferred = rodinPlugin.preferVariant(model)!;
+    expect(preferred.kind).toBe('textured');
+    expect(preferred.label).toBe('Textured Model');
+    expect(preferred.assets.find((a) => a.kind === 'model')).toMatchObject({
+      format: 'glb',
+      filename: `Rodin_${id}.glb`,
+    });
+    expect(preferred.textures.map((t) => t.role)).toEqual(['baseColor', 'normal', 'roughness', 'unknown']);
+    expect(preferred.textures.map((t) => t.filename)).toEqual([
+      `Rodin_${id}_diffuse.jpg`,
+      `Rodin_${id}_normal.jpg`,
+      `Rodin_${id}_pbr.jpg`,
+      `Rodin_${id}_shaded.jpg`,
+    ]);
+
+    const preview = model.variants.find((v) => v.kind === 'generated')!;
+    expect(preview.assets.find((a) => a.kind === 'model')).toMatchObject({
+      format: 'drc',
+      filename: `Rodin_${id}.drc`,
+    });
+  });
 });

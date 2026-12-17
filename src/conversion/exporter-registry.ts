@@ -3,8 +3,9 @@
 import type { ModelExporter } from '@/core/models/types';
 import { glbExporter } from '@/conversion/exporters/glb';
 import { objExporter } from '@/conversion/exporters/obj';
+import { fbxExporter } from '@/conversion/exporters/fbx';
 
-const exporters: ModelExporter[] = [glbExporter, objExporter];
+const exporters: ModelExporter[] = [glbExporter, objExporter, fbxExporter];
 
 export const exporterRegistry = {
   all: () => [...exporters],

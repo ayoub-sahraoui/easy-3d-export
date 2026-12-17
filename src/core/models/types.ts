@@ -14,7 +14,7 @@
 export type ProviderId = string;
 
 /** Formats the UI can offer. `original` = pass-through of the provider asset. */
-export type ExportFormat = 'original' | 'glb' | 'obj';
+export type ExportFormat = 'original' | 'glb' | 'obj' | 'fbx';
 
 /** Where a detection came from — used for honest UI labels. */
 export type DetectionProvenance =

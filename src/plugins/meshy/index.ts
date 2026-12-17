@@ -32,7 +32,7 @@ export const meshyPlugin: ProviderPlugin = {
     localConversion: true,
     textures: true,
     originalDownload: true,
-    supportedExports: ['original', 'glb', 'obj'],
+    supportedExports: ['original', 'glb', 'obj', 'fbx'],
   },
 
   matchesUrl(url: URL) {
